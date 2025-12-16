@@ -234,6 +234,32 @@ class AgentCLI:
                 elif command == 'health':
                     await self.health_check()
                 
+                elif command == 'github-status':
+                    await self.github_status()
+                
+                elif command.startswith('github-create-repo '):
+                    repo_name = command[18:].strip()
+                    if repo_name:
+                        await self.github_create_repository(repo_name)
+                    else:
+                        print("Please provide repository name")
+                
+                elif command.startswith('github-create-issue '):
+                    issue_parts = command[20:].split(' ', 1)
+                    if len(issue_parts) == 2:
+                        await self.github_create_issue(issue_parts[0], issue_parts[1])
+                    else:
+                        print("Usage: github-create-issue <title> <description>")
+                
+                elif command == 'github-list-issues':
+                    await self.github_list_issues()
+                
+                elif command == 'github-setup-workflow':
+                    await self.github_setup_workflow()
+                
+                elif command == 'github-analytics':
+                    await self.github_analytics()
+                
                 else:
                     print(f"Unknown command: {command}")
                     print("Type 'help' for available commands")
@@ -243,6 +269,155 @@ class AgentCLI:
             except Exception as e:
                 print(f"Error: {e}")
     
+    async def github_status(self):
+        """Check GitHub integration status"""
+        try:
+            github_integration = self.coordinator.get_github_integration()
+            if github_integration:
+                status = github_integration.get_github_status()
+                print("🔗 GitHub Integration Status:")
+                print(f"  Available: {'✅' if status['available'] else '❌'}")
+                print(f"  Initialized: {'✅' if status['initialized'] else '❌'}")
+                if status['initialized']:
+                    agent_status = status['agent_status']
+                    print(f"  MCP Running: {'✅' if agent_status['mcp_running'] else '❌'}")
+                    print(f"  GitHub Token: {'✅' if agent_status['github_token_configured'] else '❌'}")
+            else:
+                print("❌ GitHub integration not available")
+        except Exception as e:
+            print(f"❌ GitHub status check failed: {e}")
+    
+    async def github_create_repository(self, repo_name: str):
+        """Create a new GitHub repository"""
+        try:
+            github_integration = self.coordinator.get_github_integration()
+            if not github_integration:
+                print("❌ GitHub integration not available")
+                return
+            
+            description = input("Repository description (optional): ").strip()
+            private = input("Make private? (y/N): ").lower() == 'y'
+            
+            result = await github_integration.create_project_repository(
+                project_name=repo_name,
+                description=description or f"Repository created via No-Code Agent System",
+                private=private
+            )
+            
+            if result['status'] == 'success':
+                print(f"✅ Repository '{repo_name}' created successfully")
+            else:
+                print(f"❌ Failed to create repository: {result}")
+                
+        except Exception as e:
+            print(f"❌ Repository creation failed: {e}")
+    
+    async def github_create_issue(self, title: str, description: str):
+        """Create a GitHub issue"""
+        try:
+            github_integration = self.coordinator.get_github_integration()
+            if not github_integration:
+                print("❌ GitHub integration not available")
+                return
+            
+            repo_name = input("Repository name (default: test-project-2025): ").strip() or "test-project-2025"
+            labels_input = input("Labels (comma-separated, optional): ").strip()
+            labels = [label.strip() for label in labels_input.split(',')] if labels_input else []
+            
+            result = await github_integration.github_agent.process({
+                'action': 'create_issue',
+                'repository': repo_name,
+                'title': title,
+                'body': description,
+                'labels': labels
+            })
+            
+            if result['status'] == 'success':
+                print(f"✅ Issue '{title}' created successfully")
+            else:
+                print(f"❌ Failed to create issue: {result}")
+                
+        except Exception as e:
+            print(f"❌ Issue creation failed: {e}")
+    
+    async def github_list_issues(self):
+        """List GitHub issues"""
+        try:
+            github_integration = self.coordinator.get_github_integration()
+            if not github_integration:
+                print("❌ GitHub integration not available")
+                return
+            
+            repo_name = input("Repository name (default: test-project-2025): ").strip() or "test-project-2025"
+            state = input("Issue state (open/closed/all, default: open): ").strip() or "open"
+            
+            result = await github_integration.github_agent.process({
+                'action': 'list_issues',
+                'repository': repo_name,
+                'state': state,
+                'per_page': 10
+            })
+            
+            if result['status'] == 'success':
+                issues = result.get('issues', [])
+                print(f"📋 {len(issues)} {state} issues found:")
+                for issue in issues[:5]:  # Show first 5
+                    print(f"  - {issue.get('title', 'No title')} (#{issue.get('number', '?')})")
+            else:
+                print(f"❌ Failed to list issues: {result}")
+                
+        except Exception as e:
+            print(f"❌ Issue listing failed: {e}")
+    
+    async def github_setup_workflow(self):
+        """Setup GitHub Actions workflow"""
+        try:
+            github_integration = self.coordinator.get_github_integration()
+            if not github_integration:
+                print("❌ GitHub integration not available")
+                return
+            
+            repo_name = input("Repository name (default: test-project-2025): ").strip() or "test-project-2025"
+            workflow_type = input("Workflow type (python/node, default: python): ").strip() or "python"
+            
+            result = await github_integration.setup_project_workflow(
+                repo_name=repo_name,
+                workflow_type=workflow_type
+            )
+            
+            if result['status'] == 'success':
+                print(f"✅ GitHub Actions workflow created for {workflow_type}")
+            else:
+                print(f"❌ Workflow setup failed: {result}")
+                
+        except Exception as e:
+            print(f"❌ Workflow setup failed: {e}")
+    
+    async def github_analytics(self):
+        """Show GitHub repository analytics"""
+        try:
+            github_integration = self.coordinator.get_github_integration()
+            if not github_integration:
+                print("❌ GitHub integration not available")
+                return
+            
+            repo_name = input("Repository name (default: test-project-2025): ").strip() or "test-project-2025"
+            
+            analytics = await github_integration.get_repository_analytics(repo_name)
+            
+            if 'analytics_summary' in analytics:
+                summary = analytics['analytics_summary']
+                print("📊 Repository Analytics:")
+                print(f"  Repository: {repo_name}")
+                print(f"  Total Issues: {summary.get('total_issues', 0)}")
+                print(f"  Recent Activity: {summary.get('recent_activity', 0)}")
+                print(f"  PR Activity: {summary.get('pr_activity', 0)}")
+            else:
+                print("❌ Failed to get analytics")
+                
+        except Exception as e:
+            print(f"❌ Analytics failed: {e}")
+
     def show_interactive_help(self):
         """Show interactive mode help"""
         print("""
@@ -253,6 +428,15 @@ Available commands:
   list                  - List all tasks
   queue                 - Show queue status
   health                - Perform health check
+  
+  GitHub Commands:
+  github-status         - Check GitHub integration status
+  github-create-repo <name> - Create new GitHub repository
+  github-create-issue <title> <desc> - Create GitHub issue
+  github-list-issues    - List repository issues
+  github-setup-workflow - Setup GitHub Actions workflow
+  github-analytics      - Show repository analytics
+  
   help                  - Show this help
   exit/quit/q           - Exit interactive mode
         """)
@@ -307,6 +491,40 @@ Examples:
     # Interactive command
     interactive_parser = subparsers.add_parser('interactive', help='Enter interactive mode')
     
+    # GitHub commands
+    github_parser = subparsers.add_parser('github', help='GitHub integration commands')
+    github_subparsers = github_parser.add_subparsers(dest='github_command', help='GitHub commands')
+    
+    # GitHub status command
+    github_status_parser = github_subparsers.add_parser('status', help='Check GitHub integration status')
+    
+    # GitHub create repository command
+    github_repo_parser = github_subparsers.add_parser('create-repo', help='Create a new repository')
+    github_repo_parser.add_argument('name', help='Repository name')
+    github_repo_parser.add_argument('--description', help='Repository description')
+    github_repo_parser.add_argument('--private', action='store_true', help='Make repository private')
+    
+    # GitHub create issue command
+    github_issue_parser = github_subparsers.add_parser('create-issue', help='Create a GitHub issue')
+    github_issue_parser.add_argument('title', help='Issue title')
+    github_issue_parser.add_argument('description', help='Issue description')
+    github_issue_parser.add_argument('--repository', help='Repository name')
+    github_issue_parser.add_argument('--labels', help='Comma-separated labels')
+    
+    # GitHub list issues command
+    github_list_parser = github_subparsers.add_parser('list-issues', help='List repository issues')
+    github_list_parser.add_argument('--repository', help='Repository name')
+    github_list_parser.add_argument('--state', choices=['open', 'closed', 'all'], default='open', help='Issue state')
+    
+    # GitHub setup workflow command
+    github_workflow_parser = github_subparsers.add_parser('setup-workflow', help='Setup GitHub Actions workflow')
+    github_workflow_parser.add_argument('--repository', help='Repository name')
+    github_workflow_parser.add_argument('--type', choices=['python', 'node'], default='python', help='Workflow type')
+    
+    # GitHub analytics command
+    github_analytics_parser = github_subparsers.add_parser('analytics', help='Show repository analytics')
+    github_analytics_parser.add_argument('repository', help='Repository name')
+    
     args = parser.parse_args()
     
     # If no command specified, show help
@@ -340,6 +558,24 @@ Examples:
         
         elif args.command == 'interactive':
             await cli.interactive_mode()
+        
+        elif args.command == 'github':
+            if args.github_command == 'status':
+                await cli.github_status()
+            elif args.github_command == 'create-repo':
+                await cli.github_create_repository(args.name)
+            elif args.github_command == 'create-issue':
+                labels = args.labels.split(',') if args.labels else []
+                # For now, we'll use the basic issue creation without passing labels
+                await cli.github_create_issue(args.title, args.description)
+            elif args.github_command == 'list-issues':
+                await cli.github_list_issues()
+            elif args.github_command == 'setup-workflow':
+                await cli.github_setup_workflow()
+            elif args.github_command == 'analytics':
+                await cli.github_analytics()
+            else:
+                github_parser.print_help()
     
     finally:
         await cli.cleanup()

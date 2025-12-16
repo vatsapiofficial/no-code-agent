@@ -11,6 +11,7 @@ from .base_agent import BaseAgent
 from .task_planner import TaskPlanner
 from .task_executor import TaskExecutor
 from ..utils.logger import get_logger
+from ..utils.github_integration import GitHubIntegration
 
 
 class AgentCoordinator:
@@ -22,6 +23,7 @@ class AgentCoordinator:
         self.agents: Dict[str, BaseAgent] = {}
         self.active_tasks: Dict[str, Any] = {}
         self.task_history: List[Dict[str, Any]] = []
+        self.github_integration: Optional[GitHubIntegration] = None
     
     async def start(self):
         """Initialize and start the agent coordinator"""
@@ -29,6 +31,9 @@ class AgentCoordinator:
         
         # Initialize core agents
         await self._initialize_agents()
+        
+        # Initialize GitHub integration if configured
+        await self._initialize_github_integration()
         
         self.logger.info("Agent Coordinator started successfully")
     
@@ -43,11 +48,29 @@ class AgentCoordinator:
             executor_config = self.settings.get('agents.executor', {})
             self.agents['executor'] = TaskExecutor(executor_config, self.settings)
             
+            # Initialize GitHub MCP Agent if configured
+            github_config = self.settings.get('github', {})
+            if github_config.get('enabled', False):
+                from ..agents.github_mcp_agent import GitHubMCPAgent
+                self.agents['github'] = GitHubMCPAgent(github_config, self.settings)
+            
             self.logger.info(f"Initialized {len(self.agents)} agents")
             
         except Exception as e:
             self.logger.error(f"Failed to initialize agents: {e}")
             raise
+    
+    async def _initialize_github_integration(self):
+        """Initialize GitHub integration utilities"""
+        try:
+            github_config = self.settings.get('github', {})
+            if github_config.get('enabled', False):
+                self.github_integration = GitHubIntegration(self)
+                await self.github_integration.initialize(github_config)
+                self.logger.info("GitHub integration initialized")
+        except Exception as e:
+            self.logger.error(f"Failed to initialize GitHub integration: {e}")
+            # Don't raise - GitHub integration is optional
     
     async def process_task(self, task_description: str, context: Dict[str, Any] = None) -> Dict[str, Any]:
         """Process a complex task using multiple agents"""
@@ -137,6 +160,14 @@ class AgentCoordinator:
     def get_task_history(self) -> List[Dict[str, Any]]:
         """Get task execution history"""
         return self.task_history.copy()
+    
+    def get_github_integration(self) -> Optional[GitHubIntegration]:
+        """Get GitHub integration instance"""
+        return self.github_integration
+    
+    def is_github_enabled(self) -> bool:
+        """Check if GitHub integration is enabled"""
+        return self.github_integration is not None
     
     async def shutdown(self):
         """Shutdown the agent coordinator"""
