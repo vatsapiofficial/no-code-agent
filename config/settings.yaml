@@ -113,6 +113,62 @@ performance:
   cache_ttl: 3600  # 1 hour
   max_cache_size: 100  # MB
 
+# GitHub MCP Server Configuration
+github:
+  # Enable GitHub integration
+  enabled: false
+  
+  # GitHub MCP Server settings
+  mcp_server:
+    # MCP server command (auto-detected if empty)
+    command: ""
+    
+    # GitHub token for authentication
+    token: "your_github_token_here"
+    
+    # Default repository settings
+    default_repository: ""
+    default_owner: ""
+    
+    # MCP server timeout (seconds)
+    timeout: 30
+    
+    # Auto-start MCP server
+    auto_start: true
+  
+  # Repository management settings
+  repository:
+    # Default repository settings
+    default_visibility: "public"  # public, private
+    auto_init: true
+    create_readme: true
+    create_gitignore: true
+    
+  # Issue management settings
+  issues:
+    # Default issue labels
+    default_labels: ["bug", "enhancement", "documentation"]
+    
+    # Auto-create issue templates
+    create_templates: true
+    
+    # Issue template types
+    template_types: ["bug", "feature", "documentation"]
+  
+  # Workflow settings
+  workflows:
+    # Auto-create GitHub Actions workflows
+    create_workflows: true
+    
+    # Workflow types to create
+    workflow_types: ["python", "node", "docker"]
+    
+    # Default Python versions for testing
+    python_versions: ["3.8", "3.9", "3.10", "3.11"]
+    
+    # Default Node.js versions for testing
+    node_versions: ["16", "18", "20"]
+
 # Development Settings (only for development)
 development:
   # Debug mode

@@ -9,6 +9,9 @@ A general-purpose agent capable of completing complex, long-horizon tasks. Suppo
 - **Flexible Task Execution**: Adapt to various task requirements
 - **No-Code Interface**: User-friendly interface for task definition
 - **API Integration**: Support for various AI services including Codestral
+- **GitHub MCP Integration**: Full GitHub repository management via MCP server
+- **GitHub Actions Automation**: Automated workflow setup and management
+- **Issue & PR Management**: Create, manage, and track GitHub issues and pull requests
 
 ## Project Structure
 
@@ -36,7 +39,16 @@ pip install -r requirements.txt
 
 2. Configure your API keys in `config/settings.yaml`
 
-3. Run the agent:
+3. (Optional) Setup GitHub MCP integration:
+```bash
+# Install GitHub MCP server
+python install_github_mcp.py
+
+# Or manually install Node.js dependencies
+npm install -g @modelcontextprotocol/server-github
+```
+
+4. Run the agent:
 ```bash
 python main.py
 ```
@@ -64,9 +76,87 @@ logging:
   file: "logs/agent.log"
 ```
 
+## GitHub MCP Integration
+
+The system includes full GitHub integration via the GitHub MCP server for complete repository management:
+
+### Setup GitHub Integration
+
+1. **Install GitHub MCP Server**:
+```bash
+python install_github_mcp.py
+```
+
+2. **Configure GitHub in settings.yaml**:
+```yaml
+github:
+  enabled: true
+  mcp_server:
+    token: "your_github_token_here"
+    default_repository: "your-default-repo"
+    default_owner: "your-username"
+```
+
+3. **Test GitHub Integration**:
+```bash
+python cli.py github status
+```
+
+### GitHub Features
+
+- **Repository Management**: Create, clone, and manage repositories
+- **Issue Tracking**: Create, list, and manage issues
+- **Pull Requests**: Create and manage pull requests
+- **GitHub Actions**: Setup automated workflows
+- **Project Management**: Create milestones and project boards
+- **Analytics**: Repository statistics and insights
+
+### CLI Usage
+
+```bash
+# Check GitHub status
+python cli.py github status
+
+# Create a repository
+python cli.py github create-repo my-project --description "My new project"
+
+# Create an issue
+python cli.py github create-issue "Bug fix" "Description of the bug"
+
+# Setup GitHub Actions workflow
+python cli.py github setup-workflow --type python
+
+# View repository analytics
+python cli.py github analytics my-project
+```
+
+### Interactive Mode
+
+```bash
+python cli.py interactive
+
+# Then use GitHub commands:
+github-status
+github-create-repo new-project
+github-create-issue "Feature request" "Description"
+github-analytics
+```
+
 ## Usage Examples
 
-See the `examples/` directory for detailed usage examples.
+### Basic Examples
+See `examples/basic_usage.py` for core functionality examples.
+
+### GitHub Integration Examples
+See `examples/github_integration.py` for complete GitHub workflow examples:
+- Repository creation and management
+- Issue and PR automation
+- GitHub Actions workflow setup
+- Project analytics and insights
+- End-to-end project automation
+
+### Advanced Customization
+See `examples/advanced_customization.py` for creating custom agents and extending the system.
 
 ## Contributing
 
