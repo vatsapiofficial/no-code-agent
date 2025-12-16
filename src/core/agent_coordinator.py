@@ -54,6 +54,12 @@ class AgentCoordinator:
                 from ..agents.github_mcp_agent import GitHubMCPAgent
                 self.agents['github'] = GitHubMCPAgent(github_config, self.settings)
             
+            # Initialize Browser Automation Agent if configured
+            browser_config = self.settings.get('browser_automation', {})
+            if browser_config.get('enabled', False):
+                from ..agents.browser_automation_agent import BrowserAutomationAgent
+                self.agents['browser'] = BrowserAutomationAgent(browser_config, self.settings)
+            
             self.logger.info(f"Initialized {len(self.agents)} agents")
             
         except Exception as e:
