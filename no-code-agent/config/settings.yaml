@@ -169,6 +169,225 @@ github:
     # Default Node.js versions for testing
     node_versions: ["16", "18", "20"]
 
+# Browser Automation Configuration (Chrome DevTools & Playwright MCP)
+browser_automation:
+  # Enable browser automation
+  enabled: false
+  
+  # Browser Automation Agent settings
+  browser_agent:
+    # Enable unified browser automation agent
+    enabled: true
+    
+    # Mobile optimization settings
+    mobile_optimized: false
+    termux_mode: false
+    
+    # Resource limits (auto-configured for mobile)
+    resource_limits: {}
+    
+    # Performance tracking
+    enable_performance_tracking: true
+    max_performance_history: 100
+  
+  # Chrome DevTools MCP Server configuration
+  chrome_devtools:
+    # Enable Chrome DevTools MCP
+    enabled: true
+    
+    # Node.js version requirement
+    node_version: "20.19+"
+    
+    # Package name and version
+    package_name: "chrome-devtools-mcp@latest"
+    
+    # Mobile optimizations
+    mobile_optimized: false
+    
+    # Resource constraints
+    resource_limits: {}
+    
+    # Browser launch options
+    browser_options:
+      headless: true
+      disable_gpu: true
+      no_sandbox: true
+  
+  # Playwright MCP Server configuration
+  playwright:
+    # Enable Playwright MCP
+    enabled: true
+    
+    # Node.js version requirement
+    node_version: "18+"
+    
+    # Package name and version
+    package_name: "@playwright/mcp@latest"
+    
+    # Mobile optimizations
+    mobile_optimized: false
+    
+    # Resource constraints
+    resource_limits: {}
+    
+    # Browser options
+    browser_options:
+      chromium:
+        args:
+          - "--disable-web-security"
+          - "--disable-features=VizDisplayCompositor"
+          - "--no-sandbox"
+          - "--disable-dev-shm-usage"
+  
+  # Default actions and capabilities
+  default_actions:
+    - "navigate"
+    - "get_accessibility_tree"
+    - "click_element"
+    - "type_text"
+    - "take_snapshot"
+    - "start_performance_trace"
+    - "debug_page"
+    - "mobile_testing"
+  
+  # Agent routing preferences
+  agent_routing:
+    # Auto-routing enabled
+    auto_route: true
+    
+    # Chrome DevTools preferred actions
+    chrome_preferred:
+      - "start_performance_trace"
+      - "analyze_performance_trace"
+      - "debug_page"
+      - "network_monitoring"
+      - "console_logs"
+      - "mobile_testing"
+    
+    # Playwright preferred actions
+    playwright_preferred:
+      - "navigate"
+      - "get_accessibility_tree"
+      - "click_element"
+      - "type_text"
+      - "take_snapshot"
+      - "extract_text"
+      - "wait_for_element"
+      - "scroll_page"
+      - "form_automation"
+
+# Mobile Optimization Configuration
+mobile_optimization:
+  # Enable mobile optimization
+  enabled: false
+  
+  # Device detection
+  auto_detect_device: true
+  
+  # Termux-specific settings
+  termux:
+    # Enable Termux optimizations
+    enabled: false
+    
+    # Termux package recommendations
+    recommended_packages:
+      - "nodejs"
+      - "npm"
+      - "python"
+      - "git"
+      - "curl"
+      - "wget"
+      - "openssh"
+    
+    # Storage paths for Termux
+    storage_paths:
+      home: "~"
+      tmp: "/data/data/com.termux/files/usr/tmp"
+      cache: "/data/data/com.termux/files/usr/tmp/cache"
+      logs: "/data/data/com.termux/files/usr/tmp/logs"
+  
+  # Resource management
+  resource_management:
+    # Auto-configure based on device capabilities
+    auto_configure: true
+    
+    # Memory tiers (GB)
+    memory_tiers:
+      low: 2      # Very constrained devices
+      medium: 4   # Moderately constrained devices
+      high: 8     # Higher-end devices
+    
+    # CPU constraints
+    cpu_constraints:
+      low_count: 2    # Single/double core devices
+      medium_count: 4 # Quad-core devices
+      high_count: 8   # Octa-core devices
+  
+  # Battery optimization
+  battery_optimization:
+    # Enable battery saving features
+    enable_battery_saving: false
+    
+    # Power saving measures
+    power_saving:
+      reduce_cpu_usage: true
+      limit_network_requests: true
+      batch_operations: true
+      cache_aggressively: true
+      reduce_logging: true
+    
+    # Timeout adjustments for slow connections
+    timeout_adjustments:
+      request_timeout: 30
+      page_load_timeout: 60
+      element_wait_timeout: 20
+      script_timeout: 15
+  
+  # Performance tuning
+  performance_tuning:
+    # Node.js optimizations
+    nodejs:
+      # Heap size limit (MB)
+      max_old_space_size: 512
+      
+      # Optimization flags
+      optimize_for_size: true
+      memory_usage_tracking: true
+    
+    # Python optimizations
+    python:
+      # Optimization flags
+      optimize_bytecode: true
+      no_pyc_files: true
+      unbuffered_io: true
+      
+      # Environment variables
+      env_vars:
+        PYTHONDONTWRITEBYTECODE: "1"
+        PYTHONUNBUFFERED: "1"
+        PYTHONIOENCODING: "utf-8"
+    
+    # Browser optimizations
+    browser:
+      # Chromium flags for mobile
+      chromium_flags:
+        - "--no-sandbox"
+        - "--disable-dev-shm-usage"
+        - "--disable-gpu"
+        - "--disable-web-security"
+        - "--disable-features=VizDisplayCompositor"
+        - "--single-process"
+        - "--no-zygote"
+        - "--disable-logging"
+        - "--disable-breakpad"
+        - "--disable-in-process-stack-traces"
+      
+      # Memory constraints
+      memory_constraints:
+        max_old_space_size: 256
+        max_semi_space_size: 16
+        initial_old_space_size: 16
+
 # Development Settings (only for development)
 development:
   # Debug mode

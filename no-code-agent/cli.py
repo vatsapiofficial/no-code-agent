@@ -260,6 +260,28 @@ class AgentCLI:
                 elif command == 'github-analytics':
                     await self.github_analytics()
                 
+                elif command == 'browser-status':
+                    await self.browser_status()
+                
+                elif command.startswith('browser-navigate '):
+                    url = command[17:].strip()
+                    if url:
+                        await self.browser_navigate(url)
+                    else:
+                        print("Please provide a URL")
+                
+                elif command == 'browser-analysis':
+                    await self.browser_comprehensive_analysis()
+                
+                elif command == 'browser-mobile-test':
+                    await self.browser_mobile_testing()
+                
+                elif command == 'browser-accessibility':
+                    await self.browser_accessibility_check()
+                
+                elif command == 'mobile-optimize':
+                    await self.mobile_optimization_status()
+                
                 else:
                     print(f"Unknown command: {command}")
                     print("Type 'help' for available commands")
@@ -417,6 +439,208 @@ class AgentCLI:
                 
         except Exception as e:
             print(f"❌ Analytics failed: {e}")
+    
+    async def browser_status(self):
+        """Check browser automation status"""
+        try:
+            browser_agent = self.coordinator.agents.get('browser')
+            if browser_agent:
+                status = browser_agent.get_browser_automation_status()
+                print("🌐 Browser Automation Status:")
+                print(f"  Available: {'✅' if status.get('available_agents', 0) > 0 else '❌'}")
+                print(f"  Mobile optimized: {'✅' if status.get('mobile_optimized') else '❌'}")
+                print(f"  Termux mode: {'✅' if status.get('termux_mode') else '❌'}")
+                
+                chrome_status = status.get('chrome_devtools', {})
+                if chrome_status.get('available'):
+                    print(f"  Chrome DevTools: {'✅' if chrome_status.get('mcp_running') else '❌'}")
+                else:
+                    print(f"  Chrome DevTools: ❌ Not available")
+                
+                playwright_status = status.get('playwright', {})
+                if playwright_status.get('available'):
+                    print(f"  Playwright: {'✅' if playwright_status.get('mcp_running') else '❌'}")
+                else:
+                    print(f"  Playwright: ❌ Not available")
+                
+                print(f"  Total capabilities: {status.get('total_capabilities', 0)}")
+                print(f"  Performance history: {status.get('performance_history_count', 0)}")
+            else:
+                print("❌ Browser automation agent not available")
+        except Exception as e:
+            print(f"❌ Browser status check failed: {e}")
+    
+    async def browser_navigate(self, url: str):
+        """Navigate to a URL using browser automation"""
+        try:
+            browser_agent = self.coordinator.agents.get('browser')
+            if not browser_agent:
+                print("❌ Browser automation agent not available")
+                return
+            
+            result = await browser_agent.process({
+                'action': 'navigate',
+                'url': url,
+                'preferred_agent': 'auto'
+            })
+            
+            if result['status'] == 'success':
+                print(f"✅ Navigated to {url}")
+                print(f"   Title: {result.get('title', 'N/A')}")
+                print(f"   Final URL: {result.get('final_url', 'N/A')}")
+            else:
+                print(f"❌ Navigation failed: {result}")
+                
+        except Exception as e:
+            print(f"❌ Browser navigation failed: {e}")
+    
+    async def browser_comprehensive_analysis(self):
+        """Perform comprehensive web analysis"""
+        try:
+            browser_agent = self.coordinator.agents.get('browser')
+            if not browser_agent:
+                print("❌ Browser automation agent not available")
+                return
+            
+            url = input("Enter URL to analyze (default: https://example.com): ").strip() or "https://example.com"
+            
+            print(f"🔍 Performing comprehensive analysis of {url}...")
+            result = await browser_agent.comprehensive_web_analysis(url, "full")
+            
+            if result['status'] == 'success':
+                report = result.get('comprehensive_report', {})
+                print("✅ Analysis completed!")
+                print(f"   Performance score: {report.get('performance_score', 0):.1f}/100")
+                print(f"   Accessibility score: {report.get('accessibility_score', 0):.1f}/100")
+                print(f"   Overall score: {report.get('overall_score', 0):.1f}/100")
+                
+                issues = report.get('issues_found', [])
+                if issues:
+                    print(f"   Issues found: {len(issues)}")
+                    for issue in issues[:3]:
+                        print(f"     - {issue}")
+                
+                recommendations = report.get('recommendations', [])
+                if recommendations:
+                    print(f"   Recommendations: {len(recommendations)}")
+                    for rec in recommendations[:3]:
+                        print(f"     - {rec}")
+            else:
+                print(f"❌ Analysis failed: {result}")
+                
+        except Exception as e:
+            print(f"❌ Comprehensive analysis failed: {e}")
+    
+    async def browser_mobile_testing(self):
+        """Perform mobile browser testing"""
+        try:
+            browser_agent = self.coordinator.agents.get('browser')
+            if not browser_agent:
+                print("❌ Browser automation agent not available")
+                return
+            
+            url = input("Enter URL to test (default: https://example.com): ").strip() or "https://example.com"
+            device = input("Enter device type (iPhone/Android/iPad, default: iPhone): ").strip() or "iPhone"
+            
+            print(f"📱 Testing {url} on {device}...")
+            result = await browser_agent.mobile_browser_testing(url, device)
+            
+            if result['status'] == 'success':
+                mobile_report = result.get('mobile_report', {})
+                print("✅ Mobile testing completed!")
+                print(f"   Responsive design score: {mobile_report.get('responsive_design_score', 0):.1f}/100")
+                print(f"   Touch friendliness score: {mobile_report.get('touch_friendliness_score', 0):.1f}/100")
+                print(f"   Mobile performance: {mobile_report.get('performance_on_mobile', 0):.1f}/100")
+                
+                mobile_issues = mobile_report.get('mobile_issues', [])
+                if mobile_issues:
+                    print(f"   Mobile issues found: {len(mobile_issues)}")
+                    for issue in mobile_issues[:3]:
+                        print(f"     - {issue}")
+            else:
+                print(f"❌ Mobile testing failed: {result}")
+                
+        except Exception as e:
+            print(f"❌ Mobile testing failed: {e}")
+    
+    async def browser_accessibility_check(self):
+        """Check website accessibility"""
+        try:
+            browser_agent = self.coordinator.agents.get('browser')
+            if not browser_agent:
+                print("❌ Browser automation agent not available")
+                return
+            
+            url = input("Enter URL to check (default: https://example.com): ").strip() or "https://example.com"
+            
+            print(f"♿ Checking accessibility of {url}...")
+            result = await browser_agent.process({
+                'action': 'get_accessibility_tree',
+                'url': url,
+                'preferred_agent': 'playwright'
+            })
+            
+            if result['status'] == 'success':
+                print("✅ Accessibility check completed!")
+                a11y_info = result.get('accessibility_info', {})
+                print(f"   Accessibility score: {a11y_info.get('accessibility_score', 0)}/100")
+                print(f"   Element count: {result.get('element_count', 0)}")
+                print(f"   Navigation elements: {len(result.get('navigation_elements', []))}")
+                
+                a11y_issues = a11y_info.get('issues_found', [])
+                if a11y_issues:
+                    print(f"   Accessibility issues: {len(a11y_issues)}")
+                    for issue in a11y_issues[:3]:
+                        print(f"     - {issue}")
+                
+                missing_alt = a11y_info.get('missing_alt_text', 0)
+                if missing_alt > 0:
+                    print(f"   Images without alt text: {missing_alt}")
+            else:
+                print(f"❌ Accessibility check failed: {result}")
+                
+        except Exception as e:
+            print(f"❌ Accessibility check failed: {e}")
+    
+    async def mobile_optimization_status(self):
+        """Show mobile optimization status"""
+        try:
+            from src.utils.mobile_optimization import MobileOptimizer
+            
+            optimizer = MobileOptimizer()
+            device_info = optimizer.device_info
+            resource_limits = optimizer.get_resource_limits()
+            
+            print("📱 Mobile Optimization Status:")
+            print(f"   Termux detected: {'✅' if device_info.get('is_termux') else '❌'}")
+            print(f"   Android detected: {'✅' if device_info.get('is_android') else '❌'}")
+            
+            memory = device_info.get('memory', {})
+            if memory:
+                print(f"   Total memory: {memory.get('total_gb', 0):.1f}GB")
+                print(f"   Memory usage: {memory.get('percent', 0):.1f}%")
+            
+            cpu = device_info.get('cpu', {})
+            if cpu:
+                print(f"   CPU cores: {cpu.get('count', 'Unknown')}")
+                print(f"   CPU usage: {cpu.get('usage_percent', 0):.1f}%")
+            
+            print(f"\n⚙️  Resource Limits:")
+            print(f"   Max memory: {resource_limits.get('max_memory_mb', 'N/A')} MB")
+            print(f"   Max CPU %: {resource_limits.get('max_cpu_percent', 'N/A')}%")
+            print(f"   Concurrent sessions: {resource_limits.get('concurrent_sessions', 'N/A')}")
+            print(f"   Browser cache: {resource_limits.get('browser_cache_size_mb', 'N/A')} MB")
+            
+            # Show resource monitoring
+            resource_usage = optimizer.monitor_resource_usage()
+            if 'error' not in resource_usage:
+                print(f"\n📊 Current Usage:")
+                memory = resource_usage.get('memory', {})
+                print(f"   Memory: {memory.get('used_gb', 0):.1f}GB / {memory.get('total_gb', 0):.1f}GB")
+                print(f"   CPU: {resource_usage.get('cpu_percent', 0):.1f}%")
+            
+        except Exception as e:
+            print(f"❌ Mobile optimization status failed: {e}")
 
     def show_interactive_help(self):
         """Show interactive mode help"""
@@ -436,6 +660,14 @@ Available commands:
   github-list-issues    - List repository issues
   github-setup-workflow - Setup GitHub Actions workflow
   github-analytics      - Show repository analytics
+  
+  Browser Automation Commands:
+  browser-status        - Check browser automation status
+  browser-navigate <url> - Navigate to URL
+  browser-analysis      - Comprehensive web analysis
+  browser-mobile-test   - Mobile browser testing
+  browser-accessibility - Accessibility check
+  mobile-optimize       - Mobile optimization status
   
   help                  - Show this help
   exit/quit/q           - Exit interactive mode
