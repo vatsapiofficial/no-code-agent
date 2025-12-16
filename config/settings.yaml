@@ -1,0 +1,128 @@
+# No-Code Agent System Configuration
+# Copy this file to settings.yaml and update with your actual API keys
+
+api_keys:
+  # Codestral API Key - Get from https://codestral.mistral.ai/
+  codestral: "your_codestral_api_key_here"
+  
+  # GitHub Token (optional) - For repository management
+  github: "your_github_token_here"
+  
+  # Add other service API keys as needed
+  openai: ""
+  anthropic: ""
+
+# Agent Configuration
+agents:
+  planner:
+    type: "task_planner"
+    model: "codestral"
+    max_iterations: 10
+    temperature: 0.7
+    max_tokens: 1000
+    
+  executor:
+    type: "task_executor"
+    model: "codestral"
+    timeout: 300  # 5 minutes
+    temperature: 0.3
+    max_tokens: 800
+    
+  coordinator:
+    type: "agent_coordinator"
+    max_agents: 5
+    retry_attempts: 3
+    retry_delay: 5
+
+# Logging Configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  file: "logs/agent.log"
+  max_size_mb: 10
+  backup_count: 5
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# Storage Configuration
+storage:
+  data_dir: "data"
+  temp_dir: "temp"
+  backup_enabled: true
+  backup_interval_hours: 24
+  max_backup_files: 10
+
+# API Configuration
+api:
+  # Codestral endpoints
+  codestral_base_url: "https://codestral.mistral.ai/v1"
+  chat_endpoint: "chat/completions"
+  fim_endpoint: "fim/completions"
+  
+  # Request settings
+  request_timeout: 30
+  max_retries: 3
+  retry_delay: 1
+  
+  # Rate limiting
+  requests_per_minute: 60
+  burst_limit: 10
+
+# Task Management
+tasks:
+  # Default task settings
+  default_priority: "medium"
+  default_timeout: 3600  # 1 hour
+  max_concurrent_tasks: 3
+  
+  # Task queue settings
+  queue_max_size: 100
+  queue_cleanup_interval: 3600  # 1 hour
+  
+  # Task history
+  max_history_entries: 1000
+  history_retention_days: 30
+
+# UI Configuration (if web interface is used)
+ui:
+  host: "127.0.0.1"
+  port: 8000
+  debug: false
+  secret_key: "your-secret-key-here"
+  
+# Security Settings
+security:
+  # API key validation
+  validate_api_keys: true
+  
+  # Input sanitization
+  sanitize_inputs: true
+  
+  # Rate limiting per IP
+  rate_limit_per_ip: 1000  # requests per hour
+  
+# Performance Settings
+performance:
+  # Thread pool sizes
+  max_worker_threads: 10
+  max_io_threads: 20
+  
+  # Memory limits
+  max_memory_mb: 1024
+  
+  # Cache settings
+  enable_cache: true
+  cache_ttl: 3600  # 1 hour
+  max_cache_size: 100  # MB
+
+# Development Settings (only for development)
+development:
+  # Debug mode
+  debug_mode: false
+  
+  # Profiling
+  enable_profiling: false
+  
+  # Mock AI responses (for testing)
+  mock_ai_responses: false
+  
+  # Hot reload (for development)
+  hot_reload: false
